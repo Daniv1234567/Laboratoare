@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Tabel melodii</title>
+<style>
+table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+td, th {
+  border: 1px solid #dddddd;
+  text-align: left;
+  padding: 8px;
+}
+ * {
+        box-sizing: border-box;
+      }
+.loginPopup {
+        position: relative;
+        text-align: center;
+        width: 100%;
+      }
+      .formPopup {
+        display: none;
+        position: fixed;
+        left: 45%;
+        top: 5%;
+        transform: translate(-50%, 5%);
+        border: 3px solid #999999;
+        z-index: 9;
+      }
+	        .formContainer {
+        max-width: 400px;
+        padding: 20px;
+        background-color: #fff;
+      }
+	        .formContainer input[type=text]{
+        width: 80%;
+        padding: 15px;
+        margin: 5px 0 20px 0;
+        border: none;
+        background: #eee;
+      }
+</style>
+</head>
+<body>
+<h1> Melodii incarcate de pe server </h1>
+
+<p>
+<button onclick="incarcaMelodii()">Incarca melodiile de pe server</button>
+<p id="mesaj" style="color:red"></p>
+<br>
+<button onclick="openFormA()">Adauga melodie</button>
+<table id="tm">
+<tr>
+    <th>Titlu</th>
+    <th>Interpretata de</th>
+    <th>Versuri</th>
+    <th>Muzica</th>
+    <th colspan=2 style="text-align:center">Operatii</th>
+</tr>
+</table>
+</p>
+
+<!-- Ex. 5: formular de adaugare -->
+<div class="formPopup" id="adauga">
+  <form action="javascript:;" onsubmit="adaugaMelodie(this)" class="formContainer">
+    <h2>Adauga melodie</h2>
+    <label for="titlu"><strong>Titlu</strong></label>
+    <input type="text" id="titlu" placeholder="Titlul melodiei" name="titlu" required>
+    <label for="interpretare"><strong>Interpretata de</strong></label>
+    <input type="text" id="interpretare" placeholder="Interpret" name="interpretare" required>
+    <label for="versuri"><strong>Versuri</strong></label>
+    <input type="text" id="versuri" placeholder="Autorul versurilor" name="versuri" required>
+    <label for="muzica"><strong>Muzica</strong></label>
+    <input type="text" id="muzica" placeholder="Autorul muzicii" name="muzica" required>
+    <button type="submit" class="btn">Adauga</button>
+    <button type="button" class="btn cancel" onclick="closeForm('adauga')">Close</button>
+  </form>
+</div>
+
+<!-- Ex. 6: formular de modificare -->
+<div class="formPopup" id="modifica">
+  <form action="javascript:;" onsubmit="modificaMelodie()" class="formContainer">
+    <h2>Modifica melodie</h2>
+    <label for="titluM"><strong>Titlu</strong></label>
+    <input type="text" id="titluM" placeholder="Titlul melodiei" name="titluM" required>
+    <label for="interpretareM"><strong>Interpretata de</strong></label>
+    <input type="text" id="interpretareM" placeholder="Interpret" name="interpretareM" required>
+    <label for="versuriM"><strong>Versuri</strong></label>
+    <input type="text" id="versuriM" placeholder="Autorul versurilor" name="versuriM" required>
+    <label for="muzicaM"><strong>Muzica</strong></label>
+    <input type="text" id="muzicaM" placeholder="Autorul muzicii" name="muzicaM" required>
+    <button type="submit" class="btn">Modifica</button>
+    <button type="button" class="btn cancel" onclick="closeForm('modifica')">Close</button>
+  </form>
+</div>
+
+<script>
+const melodii2Show = [];
+
+let nr = 0;
+
+
+function melodie(ti, mu, ve, i) {
+  this.titlu = ti;
+  this.muzica = mu;
+  this.versuri = ve;
+  this.interpretare = i;
+  this.randNou = function() {
+    return "<tr><td>" + this.titlu + "</td><td>" + this.interpretare + "</td><td>" + this.versuri + "</td><td>" + this.muzica + "</td>";
+  }
+}
+
+function salveaza() {
+  localStorage.setItem("melodiiArray", JSON.stringify(melodii2Show));
+}
+const FISIER = "Melodii_JSON.txt";   // schimba aici numele ca sa testezi eroarea
+
+// (a) + (b): un singur buton, tabelul se construieste dupa ce sosesc datele
+async function incarcaMelodii() {
+  const mesaj = document.getElementById("mesaj");
+  mesaj.textContent = "";
+  try {
+    const raspuns = await fetch(FISIER);
+    if (!raspuns.ok) {                       // de ex. 404, fisier inexistent
+      mesaj.textContent = "Eroare la incarcare: fisierul " + FISIER +
+        " nu a putut fi citit (cod " + raspuns.status + ").";
+      return;
+    }
+    const date = JSON.parse(await raspuns.text());
+    melodii2Show.length = 0;
+    for (let i = 0; i < date.length; i++) {
+      melodii2Show.push(date[i]);
+    }
+    salveaza();
+    afiseazaTabel();
+  } catch (e) {                              // alte erori (retea, JSON invalid)
+    mesaj.textContent = "Eroare la incarcare: " + e.message;
+  }
+}
+// Ex. 4: redeseneaza tot tabelul (antet + cate un rand per melodie)
+function afiseazaTabel() {
+  let html = "<tr><th>Titlu</th><th>Interpretata de</th><th>Versuri</th><th>Muzica</th><th colspan=2 style='text-align:center'>Operatii</th></tr>";
+  for (let i = 0; i < melodii2Show.length; i++) {
+    const m = melodii2Show[i];
+    const mc = new melodie(m.titlu, m.muzica, m.versuri, m.interpretare);
+    html += mc.randNou() +
+      "<td><button onclick='openForm(" + i + ")'>Modificare</button></td>" +
+      "<td><button onclick='stergeMelodie(" + i + ")'>Stergere</button></td></tr>";
+  }
+  document.getElementById("tm").innerHTML = html;
+}
+
+// Ex. 4: stergere
+function stergeMelodie(poz) {
+  melodii2Show.splice(poz, 1);
+  salveaza();
+  afiseazaTabel();
+}
+
+// Ex. 5: adaugare
+function adaugaMelodie(frm) {
+  melodii2Show.push({
+    titlu: frm.titlu.value,
+    muzica: frm.muzica.value,
+    versuri: frm.versuri.value,
+    interpretare: frm.interpretare.value
+  });
+  salveaza();
+  afiseazaTabel();
+  frm.reset();
+  closeForm("adauga");
+}
+
+function openFormA() {
+  document.getElementById("adauga").style.display = "block";
+}
+
+// Ex. 6: modificare
+function openForm(rand) {
+  nr = rand;
+  document.getElementById("titluM").value = melodii2Show[nr].titlu;
+  document.getElementById("interpretareM").value = melodii2Show[nr].interpretare;
+  document.getElementById("versuriM").value = melodii2Show[nr].versuri;
+  document.getElementById("muzicaM").value = melodii2Show[nr].muzica;
+  document.getElementById("modifica").style.display = "block";
+}
+
+function modificaMelodie() {
+  melodii2Show.splice(nr, 1, {
+    titlu: document.getElementById("titluM").value,
+    muzica: document.getElementById("muzicaM").value,
+    versuri: document.getElementById("versuriM").value,
+    interpretare: document.getElementById("interpretareM").value
+  });
+  salveaza();
+  afiseazaTabel();
+  closeForm("modifica");
+}
+
+function closeForm(opt) {
+  document.getElementById(opt).style.display = "none";
+}
+// (c): la deschiderea paginii, pornim de la melodiile salvate (daca exista)
+function startDinLocalStorage() {
+  const salvat = localStorage.getItem("melodiiArray");
+  if (!salvat) return;
+  try {
+    const tablou = JSON.parse(salvat);
+    if (Array.isArray(tablou)) {
+      for (let i = 0; i < tablou.length; i++) {
+        melodii2Show.push(tablou[i]);
+      }
+      afiseazaTabel();
+    }
+  } catch (e) {
+    // datele salvate sunt corupte: pornim cu tabelul gol
+  }
+}
+startDinLocalStorage();
+</script>
+</body>
+</html>
