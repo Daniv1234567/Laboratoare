@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Ex6 - Contor</title>
+<script>
+var contor = 0;   // în afara funcției, ca să-și păstreze valoarea între clicuri
+
+function schimbaBec() {
+    var bec = document.getElementById("bec");
+    if (bec.src.match("aprins")) {
+        bec.src = "Bec stins.gif";        // era aprins, îl stingem
+    } else {
+        bec.src = "Bec aprins.gif";       // era stins, îl aprindem
+        contor = contor + 1;              // numărăm doar aprinderile
+        document.getElementById("rez").innerHTML = "Becul a fost aprins de " + contor + " ori.";
+    }
+}
+</script>
+</head>
+<body>
+
+<h1>Bec cu contor</h1>
+
+<img id="bec" src="Bec stins.gif" width="100" height="180" onclick="schimbaBec()">
+
+<p id="rez">Becul a fost aprins de 0 ori.</p>
+
+</body>
+</html>
