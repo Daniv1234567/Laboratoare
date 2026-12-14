@@ -1,0 +1,44 @@
+body{
+    background-collor: #88421d;
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+
+h1{
+    color: #f88e55
+}
+
+table{
+    border-collapse:collapse;
+    margin-top: 10px;
+}
+
+th, td{
+    border: 1px solid #fefee0;
+    padding: 8px 14px;
+    text-align: left;
+}
+th{
+    background-color: #4b0082;
+    color: white;
+}
+
+tr:nth-child(even){
+    background-color: bisque;
+}
+
+button{
+    background-color: #f3dfb9;
+    border: 1px solid #b8a99a;
+    border-radius: 5px;
+    padding: 5px 12px;
+    cursor: pointer;
+}
+button:hover{
+    background-color: #88421d;
+}
+
+input{
+    padding: 5px;
+    margin-right:4px;
+}
